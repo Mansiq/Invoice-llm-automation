@@ -43,22 +43,22 @@ class LocalCSVMatcher:
         self.log_csv = log_csv
 
     def _read_pos(self):
-        with open(self.po_csv, newline="") as f:
+        with open(self.po_csv, newline="",encoding="utf-8") as f:
             return list(csv.DictReader(f))
 
     def _write_pos(self, rows, fieldnames):
-        with open(self.po_csv, "w", newline="") as f:
+        with open(self.po_csv, "w", newline="",encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=fieldnames)
             w.writeheader()
             w.writerows(rows)
 
     def _read_log(self):
-        with open(self.log_csv, newline="") as f:
+        with open(self.log_csv, newline="",encoding="utf-8") as f:
             return list(csv.DictReader(f))
 
     def _append_log(self, row):
         file_exists = os.path.exists(self.log_csv)
-        with open(self.log_csv, "a", newline="") as f:
+        with open(self.log_csv, "a", newline="",encoding="utf-8") as f:
             fieldnames = ["Run_ID", "Timestamp", "Source_File", "Vendor_Name", "Invoice_Number",
                           "Invoice_Date", "PO_Number", "Invoice_Amount", "Doc_Type",
                           "Extraction_Confidence", "Decision", "Reasoning"]
