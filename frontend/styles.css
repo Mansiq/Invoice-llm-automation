@@ -477,4 +477,26 @@ table.ledger tr:last-child td { border-bottom: none; }
   .kpi-row { grid-template-columns: repeat(2, 1fr); }
   .settings-panel { right: 18px; left: 18px; width: auto; }
   .chat-msg { max-width: 90%; }
+  .site-footer { padding: 24px 18px 32px; }
 }
+
+/* ==========================================================================
+   Footer
+   ========================================================================== */
+.site-footer {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 28px 32px 44px;
+  border-top: 1px solid var(--ink-line);
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-faint);
+}
+.site-footer p { margin: 0 0 6px; }
+.site-footer strong { color: var(--text); font-weight: 600; }
+.footer-links a {
+  color: var(--verdigris-deep);
+  text-decoration: none;
+}
+.footer-links a:hover { text-decoration: underline; }
+.footer-dot { margin: 0 8px; opacity: 0.5; }
