@@ -1,0 +1,19 @@
+Flask>=3.0
+groq>=1.6
+pdfplumber==0.11.9
+pypdf==5.9.0
+pytesseract==0.3.13
+pdf2image==1.17.0
+Pillow>=12.1.1
+pandas>=2.2
+rapidfuzz>=3.9
+streamlit>=1.38
+reportlab>=4.4
+img2pdf>=0.5
+
+# System packages (install via apt, NOT pip):
+#   sudo apt-get install -y poppler-utils tesseract-ocr
+#
+# Optional: LLM-assisted extraction + summarization (Groq).
+# Without this env var set, the pipeline runs exactly as before (regex only):
+#   export GROQ_API_KEY=your-key-here

@@ -1,0 +1,5 @@
+PO_Number,Vendor_Name,Approved_Vendor,PO_Amount,Amount_Invoiced_To_Date,Status,Currency
+PO-1001,Acme Industrial Supplies,Y,12500.00,0.00,Open,USD
+PO-1002,BlueSky Logistics,Y,20000.00,0.00,Open,USD
+PO-1003,Crane & Co Manufacturing,Y,8400.00,8400.00,Closed,USD
+PO-1004,Nova Office Interiors,Y,6300.00,0.00,Open,USD

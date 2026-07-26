@@ -1,0 +1,2 @@
+Run_ID,Timestamp,Source_File,Vendor_Name,Invoice_Number,Invoice_Date,PO_Number,Invoice_Amount,Doc_Type,Extraction_Confidence,Decision,Reasoning
+c0707be9,2026-07-26T10:30:59Z,invoice_04_scanned_ocr.pdf,Crane & Co Manufacturing,CC-4471,2026-03-10,PO-1003,8400.0,scanned,0.94,APPROVED,"Invoice amount $8,400.00 matches the remaining balance of PO PO-1003 ($8,400.00) within tolerance (±$168.00). PO is now fully invoiced."

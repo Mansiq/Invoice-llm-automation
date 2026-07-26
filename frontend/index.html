@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Docket — invoice to judgement</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">
+    <span class="nav-mark">D</span>
+    <span class="nav-word">DOCKET</span>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" data-view="run">Run</button>
+    <button class="nav-link" data-view="dashboard">Dashboard</button>
+    <button class="nav-link" data-view="ask">Ask</button>
+  </div>
+  <button class="nav-settings" id="settingsToggle" aria-label="Settings" aria-expanded="false">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+  </button>
+</nav>
+
+<div class="settings-panel" id="settingsPanel">
+  <p class="settings-title">Procurement connection</p>
+  <label class="radio-row">
+    <input type="radio" name="source" value="local" checked>
+    <span>Local CSV <em>— offline / dev mode</em></span>
+  </label>
+  <label class="radio-row">
+    <input type="radio" name="source" value="appsscript">
+    <span>Google Sheets <em>— live, via Apps Script</em></span>
+  </label>
+  <input type="text" id="appsScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" class="url-input" disabled>
+  <div class="settings-rules">
+    <p>Tolerance: max($50, 2% of PO amount)</p>
+    <p>Fuzzy vendor match threshold: 85/100</p>
+    <p>Critical fields: vendor, invoice #, date, total</p>
+  </div>
+  <button class="btn-ghost" id="resetDataBtn">Reset local demo data</button>
+  <p class="settings-status" id="settingsStatus"></p>
+</div>
+
+<main>
+
+  <!-- ============================= RUN VIEW ============================= -->
+  <section class="view active" id="view-run">
+    <div class="run-hero">
+      <p class="eyebrow">New submission</p>
+      <h1>Give it an invoice.<br><em>It gives you a verdict — and shows its work.</em></h1>
+      <p class="lede">Three checks, one paper trail: what's on the page, whether it can proceed, and what the purchase order says.</p>
+    </div>
+
+    <div class="intake paper-card">
+      <div class="intake-col">
+        <p class="field-label">Upload a PDF</p>
+        <label class="dropzone" id="dropzone" tabindex="0">
+          <input type="file" id="fileInput" accept="application/pdf" hidden>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          <span id="dropzoneLabel">Drop a PDF, or click to browse</span>
+        </label>
+      </div>
+      <div class="intake-divider"><span>or</span></div>
+      <div class="intake-col">
+        <p class="field-label">Choose one already on file</p>
+        <select id="sampleSelect">
+          <option value="">— select a sample —</option>
+        </select>
+        <button class="btn-primary" id="processBtn" disabled>Run the check</button>
+      </div>
+    </div>
+
+    <ol class="timeline" id="timeline" aria-live="polite"></ol>
+
+    <div class="verdict-wrap" id="verdictWrap"></div>
+  </section>
+
+  <!-- =========================== DASHBOARD VIEW ========================= -->
+  <section class="view" id="view-dashboard">
+    <div class="dash-header">
+      <p class="eyebrow">Run history</p>
+      <h1>Every invoice that's passed through.</h1>
+    </div>
+
+    <div class="kpi-row" id="kpiRow"></div>
+
+    <div class="ledger-wrap">
+      <table class="ledger" id="ledgerTable">
+        <thead>
+          <tr>
+            <th>Run</th><th>Vendor</th><th>Invoice #</th><th>PO</th>
+            <th>Amount</th><th>Type</th><th>Decision</th><th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+      <p class="empty-state" id="emptyState" hidden>Nothing's run yet. Process an invoice on the Run tab and it'll show up here.</p>
+    </div>
+  </section>
+
+  <!-- =============================== ASK VIEW =========================== -->
+  <section class="view" id="view-ask">
+    <p class="eyebrow">Ask the ledger</p>
+    <h1>Ask a question about your invoices and POs.</h1>
+    <p class="lede">Answered by an LLM reasoning over the actual PO_Master and Invoice_Log data — not a canned FAQ.</p>
+
+    <div class="ask-examples" id="askExamples">
+      <button class="chip" data-q="How many invoices have been approved so far?">How many invoices have been approved so far?</button>
+      <button class="chip" data-q="Which vendor has the largest open PO balance?">Which vendor has the largest open PO balance?</button>
+      <button class="chip" data-q="List anything that was held for review and why.">List anything that was held for review and why.</button>
+      <button class="chip" data-q="Has BlueSky Logistics been fully invoiced?">Has BlueSky Logistics been fully invoiced?</button>
+    </div>
+
+    <div class="chat-card paper-card">
+      <div class="chat-header">
+        <span class="chat-header-label">Conversation</span>
+        <button class="btn-clear" id="clearChatBtn" disabled>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+          Clear chat
+        </button>
+      </div>
+      <div class="chat-log" id="chatLog">
+        <div class="chat-empty">Ask anything about the POs or processed invoices below.</div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="askInput" placeholder="e.g. What's the total dollar amount approved this run?" autocomplete="off">
+        <button class="btn-primary" id="askBtn">Ask</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+
+<script src="app.js"></script>
+</body>
+</html>
