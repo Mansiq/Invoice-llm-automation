@@ -10,6 +10,7 @@ rapidfuzz>=3.9
 streamlit>=1.38
 reportlab>=4.4
 img2pdf>=0.5
+gunicorn
 
 # System packages (install via apt, NOT pip):
 #   sudo apt-get install -y poppler-utils tesseract-ocr
